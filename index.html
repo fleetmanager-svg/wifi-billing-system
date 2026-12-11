@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MAHERO WIFI v3 - Full Billing System</title>
+<title>MAHERO WIFI v3.1 - Full Billing System</title>
 <style>
 *{box-sizing:border-box}body{font-family:Arial;background:#0f172a;color:#fff;margin:0;padding:12px}
 h1{text-align:center;color:#22c55e;margin:5px 0;font-size:24px}h2{color:#22c55e;margin:8px 0;font-size:18px}h3{margin:6px 0}
@@ -20,7 +20,7 @@ table{width:100%;font-size:12px;border-collapse:collapse}td,th{padding:7px;borde
 .topbar{display:flex;justify-content:space-between;align-items:center;background:#1e293b;padding:10px 14px;border-radius:12px}
 </style></head>
 <body>
-<div class="topbar"><b>📶 MAHERO WIFI <span class="badge">v3 PRO</span></b><span style="font-size:12px">Maseno • 0713851587</span></div>
+<div class="topbar"><b>📶 MAHERO WIFI <span class="badge">v3.1 PRO</span></b><span style="font-size:12px">Maseno • 0713851587</span></div>
 <p class="small">Fast • Cheap • Till Midnight • Pay via M-Pesa 0713851587</p>
 
 <div id="countdownBox" class="countdown hidden">⏳ Time Left: <span id="countdownText">--:--:--</span> | Voucher: <span id="countdownVoucher"></span> <button onclick="disconnect()" style="width:auto;padding:6px 12px;margin:0" class="red">Disconnect</button></div>
@@ -28,14 +28,12 @@ table{width:100%;font-size:12px;border-collapse:collapse}td,th{padding:7px;borde
 <div id="home">
 <div class="card"><h2>🛒 1. Buy Bundle</h2><div id="packageList"></div>
 <p class="small">Prices set by Admin. Till Midnight always expires 23:59 same day.</p></div>
-
 <div class="card"><h2>2. Enter Voucher to Connect</h2>
 <input id="voucherInput" placeholder="Enter Voucher e.g. MH-1234">
 <input id="deviceName" placeholder="Your Name / Device e.g. Harrison - Tecno">
 <button class="blue" onclick="connectWifi()">📶 CONNECT TO WIFI</button>
 <p id="connectMsg"></p><div id="activeSession"></div>
 </div>
-
 <div class="card">
 <input id="phone" placeholder="Your Phone e.g. 0713851587">
 <div class="row"><button class="gray" onclick="showAdmin()">🔐 Admin Login</button><button class="gray" onclick="showHelp()">❓ Help / Prices</button></div>
@@ -44,7 +42,7 @@ table{width:100%;font-size:12px;border-collapse:collapse}td,th{padding:7px;borde
 
 <div id="helpDiv" class="card hidden"><h2>❓ How To Use</h2>
 <p>1. Choose bundle → Enter phone → Tap SEND STK PUSH<br>2. Check phone, enter M-Pesa PIN to pay to <b>0713851587</b><br>3. You get voucher MH-xxxx<br>4. Enter voucher + Your Name → CONNECT<br>5. 1 Voucher = 1 Device. Don't share.<br>6. Till Midnight ends at 23:59. Buy again tomorrow.<br>7. Problem? Call/WhatsApp <b>0713851587 - Harrison Mahero</b></p>
-<button onclick="backHome()">Back</button></div>
+<button onclick="backHome()">⬅️ Back to Home</button></div>
 
 <div id="payDiv" class="card hidden">
 <h2 id="payTitle"></h2>
@@ -54,10 +52,10 @@ table{width:100%;font-size:12px;border-collapse:collapse}td,th{padding:7px;borde
 <button class="orange" onclick="sendSTK()">📱 SEND STK PUSH TO MY PHONE</button>
 <p id="stkMsg" class="small"></p>
 <div id="mpesaConfirm" class="hidden">
-<label>Enter M-Pesa Code after approving on phone (e.g. QK...)</label><input id="mpesaCode" placeholder="M-Pesa Code">
+<label>Enter M-Pesa Code after approving on phone</label><input id="mpesaCode" placeholder="M-Pesa Code">
 <button onclick="confirmPay()">✅ I APPROVED - GET VOUCHER</button>
 </div>
-<button class="red" onclick="backHome()">Cancel</button>
+<button class="red" onclick="backHome()">⬅️ Back</button>
 </div>
 
 <div id="voucherDiv" class="card hidden">
@@ -69,10 +67,15 @@ table{width:100%;font-size:12px;border-collapse:collapse}td,th{padding:7px;borde
 <button onclick="backHome()">Back Home</button>
 </div>
 
-<!-- ADMIN -->
 <div id="adminDiv" class="card hidden">
 <h2>🔐 Admin Dashboard - Mahero</h2>
-<div id="adminLoginBox"><input id="adminPin" type="password" placeholder="Admin PIN - 5555"><button onclick="adminLogin()">Login</button><p class="small">Default PIN is 5555 - Only you know it</p></div>
+<div id="adminLoginBox">
+<!-- PIN IS HIDDEN - NO 5555 SHOWING HERE -->
+<input id="adminPin" type="password" placeholder="Enter Admin PIN">
+<button onclick="adminLogin()">Login</button>
+<button class="gray" onclick="backHome()">⬅️ Back to Home</button>
+<p class="small">Admin Only - Authorized Access</p>
+</div>
 <div id="adminData" class="hidden">
 <div class="stats">
 <div class="stat">Today<b id="todaySales">KES 0</b><span id="todayCount">0 sales</span></div>
@@ -85,94 +88,60 @@ table{width:100%;font-size:12px;border-collapse:collapse}td,th{padding:7px;borde
 <div class="stat">Total Vouchers<b id="totalCount">0</b></div>
 <div class="stat">Till Midnight Left<b id="midnightLeft">--:--:--</b></div>
 </div>
-
 <h3>📊 Sales Per Bundle</h3><div id="bundleReport"></div>
-
 <h3>🔍 Search / Filter</h3>
 <input id="searchInput" placeholder="Search phone, voucher, M-Pesa code..." oninput="adminLogin()">
 <div class="row"><select id="filterBundle" onchange="adminLogin()"><option value="">All Bundles</option><option>1 Hour</option><option>3 Hours</option><option>Till Midnight</option><option>Weekly</option><option>Monthly</option><option>Custom</option></select>
 <select id="filterStatus" onchange="adminLogin()"><option value="">All Status</option><option value="ACTIVE">Active Only</option><option value="EXPIRED">Expired</option><option value="BLOCKED">Blocked</option><option value="USED">Used</option></select></div>
-
 <h3>📋 All Sales & Vouchers</h3>
 <div style="overflow-x:auto"><table><tr><th>Time</th><th>Phone</th><th>Name</th><th>Bundle</th><th>KES</th><th>Voucher</th><th>M-Pesa</th><th>Expires</th><th>Status</th><th>Action</th></tr><tbody id="salesTable"></tbody></table></div>
-
 <div class="row"><button class="purple" onclick="exportCSV()">⬇️ Export CSV</button><button class="orange" onclick="clearExpired()">🧹 Clear Expired</button></div>
-<div class="row"><button class="red" onclick="clearAll()">🗑️ Clear All Sales</button><button class="gray" onclick="backHome()">Logout</button></div>
-
+<div class="row"><button class="red" onclick="clearAll()">🗑️ Clear All Sales</button><button class="gray" onclick="backHome()">⬅️ Back to Login</button></div>
 <h3>➕ Create Custom Voucher</h3>
 <div class="row"><input id="customBundle" placeholder="Bundle Name e.g. 2 Hours"><input id="customPrice" type="number" placeholder="Price KES"></div>
 <div class="row"><input id="customMinutes" type="number" placeholder="Minutes e.g. 120 (0 = Till Midnight)"><input id="customPhone" placeholder="Phone (optional)"></div>
 <button onclick="makeCustomVoucher()">Create Custom Voucher</button>
-
-<h3>💰 Edit Prices</h3>
-<p class="small">Change prices here, no code needed. Tap Save Prices.</p>
-<div id="priceEditor"></div>
-<button class="blue" onclick="savePrices()">💾 Save Prices</button>
-
-<h3>📢 Notice to Customers</h3>
-<textarea id="noticeText" placeholder="e.g. Network maintenance tonight 11pm..."></textarea>
-<button class="orange" onclick="saveNotice()">Save Notice</button>
+<h3>💰 Edit Prices</h3><p class="small">Change prices here, no code needed.</p><div id="priceEditor"></div><button class="blue" onclick="savePrices()">💾 Save Prices</button>
+<h3>📢 Notice to Customers</h3><textarea id="noticeText" placeholder="e.g. Network maintenance tonight..."></textarea><button class="orange" onclick="saveNotice()">Save Notice</button>
 </div>
 </div>
 <div id="noticeBar" class="card hidden" style="background:#f59e0b;color:#000;font-weight:bold;text-align:center"></div>
-
 <script>
-// ===== CONFIG - YOUR DETAILS =====
-const OWNER_PHONE = "0713851587";
-const OWNER_NAME = "Harrison Mahero";
-const ADMIN_PIN = "5555";
-// ===== DEFAULT PACKAGES =====
-let defaultPackages = [
-  {name:"1 Hour", price:20, minutes:60},
-  {name:"3 Hours", price:50, minutes:180},
-  {name:"Till Midnight", price:100, minutes:0},
-  {name:"Weekly", price:400, minutes:10080},
-  {name:"Monthly", price:1200, minutes:43200}
-];
-let packages = JSON.parse(localStorage.getItem('mahero_packages')||'null') || defaultPackages;
-let sales = JSON.parse(localStorage.getItem('wifi_sales_v3')||localStorage.getItem('wifi_sales_v2')||localStorage.getItem('wifi_sales')||'[]');
+const OWNER_PHONE="0713851587"; const OWNER_NAME="Harrison Mahero"; const ADMIN_PIN="5555";
+let defaultPackages=[{name:"1 Hour",price:20,minutes:60},{name:"3 Hours",price:50,minutes:180},{name:"Till Midnight",price:100,minutes:0},{name:"Weekly",price:400,minutes:10080},{name:"Monthly",price:1200,minutes:43200}];
+let packages=JSON.parse(localStorage.getItem('mahero_packages')||'null')||defaultPackages;
+let sales=JSON.parse(localStorage.getItem('wifi_sales_v3')||localStorage.getItem('wifi_sales_v2')||localStorage.getItem('wifi_sales')||'[]');
 let currentPkg=null, activeVoucher=null, countdownInterval=null;
-function save(){ localStorage.setItem('wifi_sales_v3',JSON.stringify(sales)); localStorage.setItem('wifi_sales',JSON.stringify(sales)); }
-function savePackages(){ localStorage.setItem('mahero_packages',JSON.stringify(packages)); }
-function getExpiry(pkg, start){ let s=new Date(start); if(pkg.name==='Till Midnight'||pkg.minutes===0){ let e=new Date(s); e.setHours(23,59,59,0); return e; } return new Date(s.getTime()+pkg.minutes*60000); }
-function isExpired(s){ return s.expiry && new Date() > new Date(s.expiry); }
-function checkAllExpiry(){ let c=false; sales.forEach(s=>{ if(s.status==='ACTIVE' && isExpired(s)){ s.status='EXPIRED'; c=true; }}); if(c) save(); }
+function save(){localStorage.setItem('wifi_sales_v3',JSON.stringify(sales));localStorage.setItem('wifi_sales',JSON.stringify(sales));}
+function savePackages(){localStorage.setItem('mahero_packages',JSON.stringify(packages));}
+function getExpiry(pkg,start){let s=new Date(start); if(pkg.name==='Till Midnight'||pkg.minutes===0){let e=new Date(s); e.setHours(23,59,59,0); return e;} return new Date(s.getTime()+pkg.minutes*60000);}
+function isExpired(s){return s.expiry && new Date()>new Date(s.expiry);}
+function checkAllExpiry(){let c=false; sales.forEach(s=>{if(s.status==='ACTIVE'&&isExpired(s)){s.status='EXPIRED';c=true;}}); if(c) save();}
 checkAllExpiry(); setInterval(checkAllExpiry,20000);
-function renderPackages(){
-  document.getElementById('packageList').innerHTML = packages.map((p,i)=>`<div class="pkg"><div><b>${p.name}</b><br><span>${p.minutes===0?'Expires 23:59 Today': p.minutes>=10080? Math.round(p.minutes/1440)+' Days':' '+p.minutes+' Minutes'} • 1 Device</span></div><button style="width:95px" onclick="buy(${i})">KES ${p.price}</button></div>`).join('');
-  let notice = localStorage.getItem('mahero_notice')||'';
-  if(notice){ let nb=document.getElementById('noticeBar'); nb.classList.remove('hidden'); nb.innerText='📢 '+notice; }
-}
+function renderPackages(){document.getElementById('packageList').innerHTML=packages.map((p,i)=>`<div class="pkg"><div><b>${p.name}</b><br><span>${p.minutes===0?'Expires 23:59 Today':p.minutes>=10080?Math.round(p.minutes/1440)+' Days':' '+p.minutes+' Minutes'} • 1 Device</span></div><button style="width:95px" onclick="buy(${i})">KES ${p.price}</button></div>`).join(''); let notice=localStorage.getItem('mahero_notice')||''; if(notice){let nb=document.getElementById('noticeBar'); nb.classList.remove('hidden'); nb.innerText='📢 '+notice;}}
 renderPackages();
-function showHelp(){ document.getElementById('home').classList.add('hidden'); document.getElementById('helpDiv').classList.remove('hidden'); }
-function backHome(){ ['payDiv','voucherDiv','adminDiv','helpDiv'].forEach(id=>document.getElementById(id).classList.add('hidden')); document.getElementById('home').classList.remove('hidden'); }
-function buy(i){ currentPkg=packages[i]; document.getElementById('home').classList.add('hidden'); document.getElementById('payDiv').classList.remove('hidden'); document.getElementById('mpesaConfirm').classList.add('hidden'); document.getElementById('stkMsg').innerText=''; document.getElementById('payTitle').innerText=currentPkg.name+' - KES '+currentPkg.price; document.getElementById('payAmount').innerText='KES '+currentPkg.price; document.getElementById('stkPhone').value=document.getElementById('phone').value; }
-function genCode(){ return 'MH-'+Math.floor(1000+Math.random()*9000); }
-function sendSTK(){ let ph=document.getElementById('stkPhone').value.trim(); if(ph.length<10){alert('Enter valid phone e.g. 0713851587');return;} document.getElementById('stkMsg').innerHTML='⏳ Sending STK Push to <b>'+ph+'</b>...<br>Pay <b>KES '+currentPkg.price+'</b> to <b>0713851587 - Harrison Mahero</b><br>Check phone, enter M-Pesa PIN.'; document.getElementById('mpesaConfirm').classList.remove('hidden'); setTimeout(()=>{ document.getElementById('stkMsg').innerHTML='✅ STK Push Sent to '+ph+'! Approve on phone, then enter M-Pesa code below.'; },2000); }
-function confirmPay(){ let mpesa=document.getElementById('mpesaCode').value.trim(); let phone=document.getElementById('stkPhone').value.trim()||document.getElementById('phone').value.trim()||'Unknown'; if(mpesa.length<5){alert('Enter M-Pesa code from SMS');return;} let code=genCode(); let now=new Date(); let expiry=getExpiry(currentPkg, now); sales.push({time:now.toLocaleString(), timestamp:now.getTime(), phone, device:'', bundle:currentPkg.name, amount:currentPkg.price, code, mpesa, status:'ACTIVE', expiry:expiry.toString()}); save(); activeVoucher=sales[sales.length-1]; document.getElementById('payDiv').classList.add('hidden'); document.getElementById('voucherDiv').classList.remove('hidden'); document.getElementById('voucherCode').innerText=code; document.getElementById('voucherInfo').innerText=currentPkg.name+' | Expires: '+expiry.toLocaleString()+' | 1 Device Only'; document.getElementById('voucherInput').value=code; startVoucherCountdown(activeVoucher); }
-function formatLeft(ms){ if(ms<0) return '00:00:00'; let s=Math.floor(ms/1000); let h=Math.floor(s/3600); let m=Math.floor((s%3600)/60); let sec=s%60; return (h<10?'0'+h:h)+':'+(m<10?'0'+m:m)+':'+(sec<10?'0'+sec:sec); }
-function startVoucherCountdown(v){ if(countdownInterval) clearInterval(countdownInterval); countdownInterval=setInterval(()=>{ let left=new Date(v.expiry)-new Date(); let el=document.getElementById('voucherCountdown'); if(el) el.innerText=formatLeft(left); if(left<=0) clearInterval(countdownInterval); },1000); }
-function startGlobalCountdown(v){ document.getElementById('countdownBox').classList.remove('hidden'); document.getElementById('countdownVoucher').innerText=v.code; if(countdownInterval) clearInterval(countdownInterval); countdownInterval=setInterval(()=>{ let left=new Date(v.expiry)-new Date(); document.getElementById('countdownText').innerText=formatLeft(left); if(left<=0){ clearInterval(countdownInterval); document.getElementById('activeSession').innerHTML='<div class="expired">❌ SESSION EXPIRED - Buy Again. Till Midnight ends 23:59.</div>'; document.getElementById('countdownBox').classList.add('hidden'); checkAllExpiry(); } },1000); }
-function useVoucher(){ connectWifi(); }
-function connectWifi(){ checkAllExpiry(); let code=document.getElementById('voucherInput').value.trim().toUpperCase(); let device=document.getElementById('deviceName').value.trim()||'Unknown Device'; let found=sales.find(s=>s.code===code); if(!found){ document.getElementById('connectMsg').innerHTML='<b style="color:red">❌ Invalid voucher. Check code or call 0713851587</b>'; return; } if(found.status==='BLOCKED'){ document.getElementById('connectMsg').innerHTML='<div class="expired">⛔ VOUCHER BLOCKED by Admin. Call 0713851587</div>'; return; } if(found.status==='EXPIRED' || isExpired(found)){ found.status='EXPIRED'; save(); document.getElementById('connectMsg').innerHTML='<div class="expired">❌ EXPIRED at '+new Date(found.expiry).toLocaleString()+'<br>Till Midnight expires 23:59. Buy new one.</div>'; return; } if(found.status!=='ACTIVE'){ document.getElementById('connectMsg').innerHTML='<b style="color:red">❌ Voucher not active.</b>'; return; } // 1 Device lock
-  if(found.device && found.device!==device && found.device!==''){ document.getElementById('connectMsg').innerHTML='<div class="expired">⛔ THIS VOUCHER IS LOCKED TO: '+found.device+'<br>1 Voucher = 1 Device. Buy another voucher. Call 0713851587</div>'; return; }
-  if(!found.device || found.device===''){ found.device=device; save(); }
-  activeVoucher=found; document.getElementById('connectMsg').innerHTML='<div class="connected">✅ CONNECTED! '+found.bundle+'<br>Device: '+found.device+'<br>Expires: '+new Date(found.expiry).toLocaleString()+'</div>'; document.getElementById('activeSession').innerHTML='<p style="text-align:center">Connected as: <b>'+code+'</b></p>'; startGlobalCountdown(found); }
-function disconnect(){ if(countdownInterval) clearInterval(countdownInterval); document.getElementById('countdownBox').classList.add('hidden'); document.getElementById('activeSession').innerHTML=''; document.getElementById('connectMsg').innerHTML='<p>Disconnected. Enter voucher again to reconnect on same device.</p>'; }
-function showAdmin(){ document.getElementById('home').classList.add('hidden'); document.getElementById('adminDiv').classList.remove('hidden'); }
-function adminLogin(){ if(document.getElementById('adminPin').value!==ADMIN_PIN && document.getElementById('adminData').classList.contains('hidden')){ if(document.getElementById('adminPin').value!=='5555'){ alert('Wrong PIN'); return; } } checkAllExpiry(); document.getElementById('adminLoginBox').style.display='none'; document.getElementById('adminData').classList.remove('hidden'); let now=new Date(); let todayStr=now.toDateString(); let weekAgo=now.getTime()-7*24*60*60*1000; let month=now.getMonth(), year=now.getFullYear(); let today=sales.filter(s=>new Date(s.timestamp||s.time).toDateString()===todayStr); let week=sales.filter(s=>(s.timestamp||0)>=weekAgo); let monthSales=sales.filter(s=>{ let d=new Date(s.timestamp||s.time); return d.getMonth()===month && d.getFullYear()===year; }); let sum=a=>a.reduce((x,y)=>x+y.amount,0); document.getElementById('todaySales').innerText='KES '+sum(today); document.getElementById('todayCount').innerText=today.length+' sales today'; document.getElementById('weekSales').innerText='KES '+sum(week); document.getElementById('monthSales').innerText='KES '+sum(monthSales); document.getElementById('totalSales').innerText='KES '+sum(sales); document.getElementById('totalCount').innerText=sales.length; document.getElementById('activeCount').innerText=sales.filter(s=>s.status==='ACTIVE').length; let mid=new Date(); mid.setHours(23,59,59,0); document.getElementById('midnightLeft').innerText=formatLeft(mid-now); // bundle report
-  let bundles={}; sales.forEach(s=>{ bundles[s.bundle]=bundles[s.bundle]||{c:0,amt:0}; bundles[s.bundle].c++; bundles[s.bundle].amt+=s.amount; }); document.getElementById('bundleReport').innerHTML=Object.keys(bundles).map(k=>`<div style="display:flex;justify-content:space-between;background:#334155;padding:8px;border-radius:8px;margin:4px 0"><span>${k}</span><span>${bundles[k].c} sold • KES ${bundles[k].amt}</span></div>`).join('')||'No sales yet'; // filter
-  let q=(document.getElementById('searchInput').value||'').toLowerCase(); let fb=document.getElementById('filterBundle').value; let fs=document.getElementById('filterStatus').value; let filtered=sales.filter(s=>{ if(q && !(s.phone.toLowerCase().includes(q)||s.code.toLowerCase().includes(q)||s.mpesa.toLowerCase().includes(q)||(s.device||'').toLowerCase().includes(q))) return false; if(fb && s.bundle!==fb) return false; if(fs && s.status!==fs) return false; return true; }); document.getElementById('salesTable').innerHTML=filtered.slice().reverse().map((s,idx)=>{ let realIdx=sales.indexOf(s); return `<tr><td>${s.time}</td><td>${s.phone}</td><td>${s.device||'-'}</td><td>${s.bundle}</td><td>${s.amount}</td><td><b>${s.code}</b></td><td>${s.mpesa}</td><td>${new Date(s.expiry).toLocaleString()}</td><td>${s.status==='ACTIVE'?'✅ ACTIVE':s.status==='BLOCKED'?'⛔ BLOCKED':'❌ '+s.status}</td><td><button style="width:auto;padding:6px;font-size:12px" class="${s.status==='BLOCKED'?'blue':'red'}" onclick="toggleBlock(${realIdx})">${s.status==='BLOCKED'?'Unblock':'Block'}</button> <button style="width:auto;padding:6px;font-size:12px" class="gray" onclick="deleteSale(${realIdx})">Del</button></td></tr>`; }).join('')||'<tr><td colspan=10>No sales found</td></tr>'; // price editor
-  document.getElementById('priceEditor').innerHTML=packages.map((p,i)=>`<div class="row"><input value="${p.name}" onchange="packages[${i}].name=this.value"><input type="number" value="${p.price}" onchange="packages[${i}].price=parseInt(this.value||0)"><input type="number" value="${p.minutes}" onchange="packages[${i}].minutes=parseInt(this.value||0)"></div>`).join('')+'<p class="small">Columns: Name | Price KES | Minutes (0 = Till Midnight)</p>'; document.getElementById('noticeText').value=localStorage.getItem('mahero_notice')||''; }
-function toggleBlock(i){ sales[i].status = sales[i].status==='BLOCKED' ? 'ACTIVE' : 'BLOCKED'; save(); adminLogin(); }
-function deleteSale(i){ if(!confirm('Delete this voucher?')) return; sales.splice(i,1); save(); adminLogin(); }
-function exportCSV(){ if(!sales.length){alert('No sales');return;} let csv='Time,Phone,Device,Bundle,Amount,Voucher,Mpesa,Expiry,Status\n'+sales.map(s=>`"${s.time}","${s.phone}","${s.device||''}","${s.bundle}",${s.amount},"${s.code}","${s.mpesa}","${new Date(s.expiry).toLocaleString()}","${s.status}"`).join('\n'); let blob=new Blob([csv],{type:'text/csv'}); let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='mahero_wifi_sales.csv'; a.click(); }
-function clearExpired(){ sales=sales.filter(s=>s.status==='ACTIVE'||s.status==='BLOCKED'); save(); alert('Expired cleared'); adminLogin(); }
-function clearAll(){ if(!confirm('Delete ALL sales? This cannot be undone.')) return; sales=[]; save(); adminLogin(); }
-function makeCustomVoucher(){ let name=document.getElementById('customBundle').value.trim()||'Custom'; let price=parseInt(document.getElementById('customPrice').value||0); let mins=parseInt(document.getElementById('customMinutes').value||0); let ph=document.getElementById('customPhone').value.trim()||'ADMIN'; let code=genCode(); let now=new Date(); let pkg={name, minutes:mins}; let exp=getExpiry(pkg, now); sales.push({time:now.toLocaleString(), timestamp:now.getTime(), phone:ph, device:'', bundle:name, amount:price, code, mpesa:'ADMIN-CUSTOM', status:'ACTIVE', expiry:exp.toString()}); save(); alert('Custom Voucher: '+code+' | '+name+' | KES '+price); adminLogin(); }
-function makeVoucher(){ makeCustomVoucher(); }
-function savePrices(){ savePackages(); renderPackages(); alert('Prices Saved! Customers will see new prices.'); adminLogin(); }
-function saveNotice(){ localStorage.setItem('mahero_notice', document.getElementById('noticeText').value); alert('Notice Saved'); }
-window.onload=()=>{ checkAllExpiry(); let last=sales.filter(s=>s.status==='ACTIVE').pop(); if(last) document.getElementById('voucherInput').value=last.code; };
+function showHelp(){document.getElementById('home').classList.add('hidden');document.getElementById('helpDiv').classList.remove('hidden');}
+function backHome(){['payDiv','voucherDiv','adminDiv','helpDiv'].forEach(id=>document.getElementById(id).classList.add('hidden')); document.getElementById('home').classList.remove('hidden'); document.getElementById('adminLoginBox').style.display='block'; document.getElementById('adminData').classList.add('hidden');}
+function buy(i){currentPkg=packages[i];document.getElementById('home').classList.add('hidden');document.getElementById('payDiv').classList.remove('hidden');document.getElementById('mpesaConfirm').classList.add('hidden');document.getElementById('stkMsg').innerText='';document.getElementById('payTitle').innerText=currentPkg.name+' - KES '+currentPkg.price;document.getElementById('payAmount').innerText='KES '+currentPkg.price;document.getElementById('stkPhone').value=document.getElementById('phone').value;}
+function genCode(){return 'MH-'+Math.floor(1000+Math.random()*9000);}
+function sendSTK(){let ph=document.getElementById('stkPhone').value.trim(); if(ph.length<10){alert('Enter valid phone e.g. 0713851587');return;} document.getElementById('stkMsg').innerHTML='⏳ Sending STK Push to <b>'+ph+'</b>...<br>Pay <b>KES '+currentPkg.price+'</b> to <b>0713851587 - Harrison Mahero</b><br>Check phone, enter M-Pesa PIN.'; document.getElementById('mpesaConfirm').classList.remove('hidden'); setTimeout(()=>{document.getElementById('stkMsg').innerHTML='✅ STK Push Sent to '+ph+'! Approve on phone, then enter M-Pesa code below.';},2000);}
+function confirmPay(){let mpesa=document.getElementById('mpesaCode').value.trim(); let phone=document.getElementById('stkPhone').value.trim()||document.getElementById('phone').value.trim()||'Unknown'; if(mpesa.length<5){alert('Enter M-Pesa code');return;} let code=genCode(); let now=new Date(); let expiry=getExpiry(currentPkg,now); sales.push({time:now.toLocaleString(),timestamp:now.getTime(),phone,device:'',bundle:currentPkg.name,amount:currentPkg.price,code,mpesa,status:'ACTIVE',expiry:expiry.toString()}); save(); activeVoucher=sales[sales.length-1]; document.getElementById('payDiv').classList.add('hidden'); document.getElementById('voucherDiv').classList.remove('hidden'); document.getElementById('voucherCode').innerText=code; document.getElementById('voucherInfo').innerText=currentPkg.name+' | Expires: '+expiry.toLocaleString()+' | 1 Device Only'; document.getElementById('voucherInput').value=code; startVoucherCountdown(activeVoucher);}
+function formatLeft(ms){if(ms<0)return '00:00:00'; let s=Math.floor(ms/1000); let h=Math.floor(s/3600); let m=Math.floor((s%3600)/60); let sec=s%60; return (h<10?'0'+h:h)+':'+(m<10?'0'+m:m)+':'+(sec<10?'0'+sec:sec);}
+function startVoucherCountdown(v){if(countdownInterval)clearInterval(countdownInterval); countdownInterval=setInterval(()=>{let left=new Date(v.expiry)-new Date(); let el=document.getElementById('voucherCountdown'); if(el) el.innerText=formatLeft(left); if(left<=0) clearInterval(countdownInterval);},1000);}
+function startGlobalCountdown(v){document.getElementById('countdownBox').classList.remove('hidden'); document.getElementById('countdownVoucher').innerText=v.code; if(countdownInterval)clearInterval(countdownInterval); countdownInterval=setInterval(()=>{let left=new Date(v.expiry)-new Date(); document.getElementById('countdownText').innerText=formatLeft(left); if(left<=0){clearInterval(countdownInterval); document.getElementById('activeSession').innerHTML='<div class="expired">❌ SESSION EXPIRED - Buy Again.</div>'; document.getElementById('countdownBox').classList.add('hidden'); checkAllExpiry();}},1000);}
+function useVoucher(){connectWifi();}
+function connectWifi(){checkAllExpiry(); let code=document.getElementById('voucherInput').value.trim().toUpperCase(); let device=document.getElementById('deviceName').value.trim()||'Unknown Device'; let found=sales.find(s=>s.code===code); if(!found){document.getElementById('connectMsg').innerHTML='<b style="color:red">❌ Invalid voucher. Call 0713851587</b>';return;} if(found.status==='BLOCKED'){document.getElementById('connectMsg').innerHTML='<div class="expired">⛔ BLOCKED by Admin. Call 0713851587</div>';return;} if(found.status==='EXPIRED'||isExpired(found)){found.status='EXPIRED'; save(); document.getElementById('connectMsg').innerHTML='<div class="expired">❌ EXPIRED at '+new Date(found.expiry).toLocaleString()+'</div>';return;} if(found.status!=='ACTIVE'){document.getElementById('connectMsg').innerHTML='<b style="color:red">❌ Not active.</b>';return;} if(found.device&&found.device!==device&&found.device!==''){document.getElementById('connectMsg').innerHTML='<div class="expired">⛔ LOCKED TO: '+found.device+'<br>1 Voucher = 1 Device. Call 0713851587</div>';return;} if(!found.device||found.device===''){found.device=device; save();} activeVoucher=found; document.getElementById('connectMsg').innerHTML='<div class="connected">✅ CONNECTED! '+found.bundle+'<br>Device: '+found.device+'<br>Expires: '+new Date(found.expiry).toLocaleString()+'</div>'; document.getElementById('activeSession').innerHTML='<p style="text-align:center">Connected as: <b>'+code+'</b></p>'; startGlobalCountdown(found);}
+function disconnect(){if(countdownInterval)clearInterval(countdownInterval); document.getElementById('countdownBox').classList.add('hidden'); document.getElementById('activeSession').innerHTML=''; document.getElementById('connectMsg').innerHTML='<p>Disconnected. Enter voucher again.</p>';}
+function showAdmin(){document.getElementById('home').classList.add('hidden');document.getElementById('adminDiv').classList.remove('hidden');}
+function adminLogin(){ if(document.getElementById('adminData').classList.contains('hidden')){ if(document.getElementById('adminPin').value!==ADMIN_PIN){alert('Wrong PIN');return;} } checkAllExpiry(); document.getElementById('adminLoginBox').style.display='none'; document.getElementById('adminData').classList.remove('hidden'); let now=new Date(); let todayStr=now.toDateString(); let weekAgo=now.getTime()-7*24*60*60*1000; let month=now.getMonth(), year=now.getFullYear(); let today=sales.filter(s=>new Date(s.timestamp||s.time).toDateString()===todayStr); let week=sales.filter(s=>(s.timestamp||0)>=weekAgo); let monthSales=sales.filter(s=>{let d=new Date(s.timestamp||s.time); return d.getMonth()===month&&d.getFullYear()===year;}); let sum=a=>a.reduce((x,y)=>x+y.amount,0); document.getElementById('todaySales').innerText='KES '+sum(today); document.getElementById('todayCount').innerText=today.length+' sales today'; document.getElementById('weekSales').innerText='KES '+sum(week); document.getElementById('monthSales').innerText='KES '+sum(monthSales); document.getElementById('totalSales').innerText='KES '+sum(sales); document.getElementById('totalCount').innerText=sales.length; document.getElementById('activeCount').innerText=sales.filter(s=>s.status==='ACTIVE').length; let mid=new Date(); mid.setHours(23,59,59,0); document.getElementById('midnightLeft').innerText=formatLeft(mid-now); let bundles={}; sales.forEach(s=>{bundles[s.bundle]=bundles[s.bundle]||{c:0,amt:0}; bundles[s.bundle].c++; bundles[s.bundle].amt+=s.amount;}); document.getElementById('bundleReport').innerHTML=Object.keys(bundles).map(k=>`<div style="display:flex;justify-content:space-between;background:#334155;padding:8px;border-radius:8px;margin:4px 0"><span>${k}</span><span>${bundles[k].c} sold • KES ${bundles[k].amt}</span></div>`).join('')||'No sales yet'; let q=(document.getElementById('searchInput').value||'').toLowerCase(); let fb=document.getElementById('filterBundle').value; let fs=document.getElementById('filterStatus').value; let filtered=sales.filter(s=>{if(q&&!(s.phone.toLowerCase().includes(q)||s.code.toLowerCase().includes(q)||s.mpesa.toLowerCase().includes(q)||(s.device||'').toLowerCase().includes(q)))return false; if(fb&&s.bundle!==fb)return false; if(fs&&s.status!==fs)return false; return true;}); document.getElementById('salesTable').innerHTML=filtered.slice().reverse().map(s=>{let realIdx=sales.indexOf(s); return `<tr><td>${s.time}</td><td>${s.phone}</td><td>${s.device||'-'}</td><td>${s.bundle}</td><td>${s.amount}</td><td><b>${s.code}</b></td><td>${s.mpesa}</td><td>${new Date(s.expiry).toLocaleString()}</td><td>${s.status==='ACTIVE'?'✅ ACTIVE':s.status==='BLOCKED'?'⛔ BLOCKED':'❌ '+s.status}</td><td><button style="width:auto;padding:6px;font-size:12px" class="${s.status==='BLOCKED'?'blue':'red'}" onclick="toggleBlock(${realIdx})">${s.status==='BLOCKED'?'Unblock':'Block'}</button> <button style="width:auto;padding:6px;font-size:12px" class="gray" onclick="deleteSale(${realIdx})">Del</button></td></tr>`;}).join('')||'<tr><td colspan=10>No sales found</td></tr>'; document.getElementById('priceEditor').innerHTML=packages.map((p,i)=>`<div class="row"><input value="${p.name}" onchange="packages[${i}].name=this.value"><input type="number" value="${p.price}" onchange="packages[${i}].price=parseInt(this.value||0)"><input type="number" value="${p.minutes}" onchange="packages[${i}].minutes=parseInt(this.value||0)"></div>`).join('')+'<p class="small">Name | Price KES | Minutes (0 = Till Midnight)</p>'; document.getElementById('noticeText').value=localStorage.getItem('mahero_notice')||'';}
+function toggleBlock(i){sales[i].status=sales[i].status==='BLOCKED'?'ACTIVE':'BLOCKED'; save(); adminLogin();}
+function deleteSale(i){if(!confirm('Delete this voucher?'))return; sales.splice(i,1); save(); adminLogin();}
+function exportCSV(){if(!sales.length){alert('No sales');return;} let csv='Time,Phone,Device,Bundle,Amount,Voucher,Mpesa,Expiry,Status\n'+sales.map(s=>`"${s.time}","${s.phone}","${s.device||''}","${s.bundle}",${s.amount},"${s.code}","${s.mpesa}","${new Date(s.expiry).toLocaleString()}","${s.status}"`).join('\n'); let blob=new Blob([csv],{type:'text/csv'}); let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='mahero_wifi_sales.csv'; a.click();}
+function clearExpired(){sales=sales.filter(s=>s.status==='ACTIVE'||s.status==='BLOCKED'); save(); alert('Expired cleared'); adminLogin();}
+function clearAll(){if(!confirm('Delete ALL sales?'))return; sales=[]; save(); adminLogin();}
+function makeCustomVoucher(){let name=document.getElementById('customBundle').value.trim()||'Custom'; let price=parseInt(document.getElementById('customPrice').value||0); let mins=parseInt(document.getElementById('customMinutes').value||0); let ph=document.getElementById('customPhone').value.trim()||'ADMIN'; let code=genCode(); let now=new Date(); let pkg={name,minutes:mins}; let exp=getExpiry(pkg,now); sales.push({time:now.toLocaleString(),timestamp:now.getTime(),phone:ph,device:'',bundle:name,amount:price,code,mpesa:'ADMIN-CUSTOM',status:'ACTIVE',expiry:exp.toString()}); save(); alert('Custom Voucher: '+code+' | '+name+' | KES '+price); adminLogin();}
+function savePrices(){savePackages(); renderPackages(); alert('Prices Saved!'); adminLogin();}
+function saveNotice(){localStorage.setItem('mahero_notice',document.getElementById('noticeText').value); alert('Notice Saved');}
+window.onload=()=>{checkAllExpiry(); let last=sales.filter(s=>s.status==='ACTIVE').pop(); if(last) document.getElementById('voucherInput').value=last.code;};
 </script>
 </body></html>
