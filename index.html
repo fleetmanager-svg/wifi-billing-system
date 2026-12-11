@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MAHERO WIFI - Billing System</title>
+<style>
+*{box-sizing:border-box}body{font-family:Arial;background:#0f172a;color:#fff;margin:0;padding:14px}
+h1{text-align:center;color:#22c55e}h2{color:#22c55e}
+.card{background:#1e293b;padding:16px;border-radius:16px;margin:12px 0}
+input,select,button{width:100%;padding:14px;margin:7px 0;border-radius:10px;border:0;font-size:16px}
+button{background:#22c55e;color:#000;font-weight:bold}button.blue{background:#3b82f6;color:#fff}button.red{background:#ef4444;color:#fff}
+.pkg{background:#334155;padding:14px;border-radius:12px;margin:8px 0;display:flex;justify-content:space-between;align-items:center}
+.pkg b{font-size:18px}.small{font-size:12px;color:#aaa;text-align:center}
+table{width:100%;font-size:13px}td,th{padding:8px;border-bottom:1px solid #475569;text-align:left}
+.hidden{display:none}
+.voucher{background:#22c55e;color:#000;padding:18px;border-radius:14px;text-align:center;font-size:28px;font-weight:bold;letter-spacing:4px}
+</style></head>
+<body>
+<h1>📶 MAHERO WIFI</h1><p class="small">Fast • Cheap • Till Midnight Available • Maseno</p>
+
+<div id="home">
+<div class="card"><h2>1. Buy Bundle</h2>
+<div class="pkg"><div><b>1 Hour</b><br><span>Fast browsing</span></div><button style="width:90px" onclick="buy('1 Hour',20,60)">KES 20</button></div>
+<div class="pkg"><div><b>3 Hours</b><br><span>Movies / TikTok</span></div><button style="width:90px" onclick="buy('3 Hours',50,180)">KES 50</button></div>
+<div class="pkg"><div><b>Till Midnight</b><br><span>00:00 AM - 23:59 Same Day</span></div><button style="width:90px" onclick="buy('Till Midnight',100,0)">KES 100</button></div>
+<div class="pkg"><div><b>Weekly</b><br><span>7 Days Unlimited</span></div><button style="width:90px" onclick="buy('Weekly',400,10080)">KES 400</button></div>
+<div class="pkg"><div><b>Monthly</b><br><span>30 Days Unlimited</span></div><button style="width:90px" onclick="buy('Monthly',1200,43200)">KES 1200</button></div>
+</div>
+
+<div class="card"><h2>2. Enter Voucher to Connect</h2>
+<input id="voucherInput" placeholder="Enter Voucher e.g. MH-1234">
+<button class="blue" onclick="connectWifi()">📶 CONNECT TO WIFI</button>
+<p id="connectMsg"></p>
+<p class="small">After you pay, you get a voucher code. Type it here.</p>
+</div>
+
+<div class="card">
+<input id="phone" placeholder="Your Phone e.g. 0712345678">
+<p class="small">Admin: <span onclick="showAdmin()" style="color:#22c55e;text-decoration:underline;cursor:pointer">Login as Admin</span></p>
+</div>
+</div>
+
+<div id="payDiv" class="card hidden">
+<h2 id="payTitle"></h2>
+<p>Pay via M-Pesa Till / Send Money to: <b style="color:#22c55e">0712345678 - Harrison Mahero</b></p>
+<p>Amount: <b id="payAmount"></b></p>
+<label>Enter M-Pesa Code (e.g. QK123...)</label>
+<input id="mpesaCode" placeholder="M-Pesa Code">
+<button onclick="confirmPay()">✅ I HAVE PAID - GET VOUCHER</button>
+<button class="red" onclick="backHome()">Cancel</button>
+</div>
+
+<div id="voucherDiv" class="card hidden">
+<h2>✅ Payment Received!</h2><p>Your Voucher Code:</p>
+<div class="voucher" id="voucherCode"></div>
+<p id="voucherInfo" style="text-align:center"></p>
+<button class="blue" onclick="useVoucher()">Use This Voucher Now</button>
+<button onclick="backHome()">Back Home</button>
+</div>
+
+<div id="adminDiv" class="card hidden">
+<h2>🔐 Admin Dashboard</h2>
+<input id="adminPin" type="password" placeholder="Admin PIN - 1234">
+<button onclick="adminLogin()">Login</button>
+<div id="adminData" class="hidden">
+<p>Total Sales Today: <b id="totalSales">KES 0</b> | Total Vouchers: <b id="totalCount">0</b></p>
+<table><tr><th>Time</th><th>Phone</th><th>Bundle</th><th>Amount</th><th>Voucher</th><th>M-Pesa</th><th>Status</th></tr><tbody id="salesTable"></tbody></table>
+<button onclick="makeVoucher()">+ Create Free Voucher (for friend)</button>
+<button class="red" onclick="backHome()">Logout</button>
+</div>
+</div>
+
+<script>
+let currentPkg=null;
+let sales=JSON.parse(localStorage.getItem('wifi_sales')||'[]');
+function save(){localStorage.setItem('wifi_sales',JSON.stringify(sales));}
+function buy(name,price,minutes){
+  currentPkg={name,price,minutes};
+  document.getElementById('home').classList.add('hidden');
+  document.getElementById('payDiv').classList.remove('hidden');
+  document.getElementById('payTitle').innerText=name+' - KES '+price;
+  document.getElementById('payAmount').innerText='KES '+price;
+}
+function backHome(){
+  document.getElementById('payDiv').classList.add('hidden');
+  document.getElementById('voucherDiv').classList.add('hidden');
+  document.getElementById('adminDiv').classList.add('hidden');
+  document.getElementById('home').classList.remove('hidden');
+}
+function genCode(){return 'MH-'+Math.floor(1000+Math.random()*9000);}
+function confirmPay(){
+  let mpesa=document.getElementById('mpesaCode').value.trim();
+  let phone=document.getElementById('phone').value.trim()||'Unknown';
+  if(mpesa.length<5){alert('Enter valid M-Pesa code');return;}
+  let code=genCode();
+  let now=new Date();
+  let expiry='';
+  if(currentPkg.name==='Till Midnight'){
+    let e=new Date(); e.setHours(23,59,59,0); expiry=e.toLocaleString();
+  } else {
+    let e=new Date(now.getTime()+currentPkg.minutes*60000); expiry=e.toLocaleString();
+  }
+  sales.push({time:now.toLocaleString(),phone, bundle:currentPkg.name, amount:currentPkg.price, code, mpesa, status:'ACTIVE', expiry});
+  save();
+  document.getElementById('payDiv').classList.add('hidden');
+  document.getElementById('voucherDiv').classList.remove('hidden');
+  document.getElementById('voucherCode').innerText=code;
+  document.getElementById('voucherInfo').innerText=currentPkg.name+' | Expires: '+expiry+' | Keep this code safe!';
+  document.getElementById('voucherInput').value=code;
+}
+function useVoucher(){connectWifi();}
+function connectWifi(){
+  let code=document.getElementById('voucherInput').value.trim().toUpperCase();
+  let found=sales.find(s=>s.code===code);
+  if(!found){document.getElementById('connectMsg').innerHTML='<b style="color:red">❌ Invalid voucher. Check code.</b>';return;}
+  if(found.status!=='ACTIVE'){document.getElementById('connectMsg').innerHTML='<b style="color:red">❌ Voucher already used / expired.</b>';return;}
+  document.getElementById('connectMsg').innerHTML='<b style="color:#22c55e">✅ CONNECTED! '+found.bundle+' | Expires: '+found.expiry+'<br>Enjoy Mahero WiFi 📶</b>';
+}
+function showAdmin(){document.getElementById('home').classList.add('hidden');document.getElementById('adminDiv').classList.remove('hidden');}
+function adminLogin(){
+  if(document.getElementById('adminPin').value!=='1234'){alert('Wrong PIN - Default is 1234, change it later');return;}
+  document.getElementById('adminData').classList.remove('hidden');
+  let total=sales.reduce((a,b)=>a+b.amount,0);
+  document.getElementById('totalSales').innerText='KES '+total;
+  document.getElementById('totalCount').innerText=sales.length;
+  document.getElementById('salesTable').innerHTML=sales.map(s=>`<tr><td>${s.time}</td><td>${s.phone}</td><td>${s.bundle}</td><td>${s.amount}</td><td><b>${s.code}</b></td><td>${s.mpesa}</td><td>${s.status}</td></tr>`).join('')||'<tr><td colspan=7>No sales yet</td></tr>';
+}
+function makeVoucher(){
+  let code=genCode();
+  sales.push({time:new Date().toLocaleString(),phone:'ADMIN',bundle:'Till Midnight',amount:0,code,mpesa:'FREE',status:'ACTIVE',expiry:'23:59 Today'});
+  save(); alert('New Free Voucher: '+code); adminLogin();
+}
+</script>
+</body></html>
